@@ -102,6 +102,18 @@ code{font-family:var(--mono)}
   .nav-item{width:auto}
 }
 
+.nav-gioco{
+  display:block;
+  padding:12px 12px;
+  border-radius: 14px;
+  border:1px solid rgba(255,209,102,.55);
+  background: rgba(255,209,102,.12);
+  color:var(--warn);
+  font-weight:700;
+  text-decoration:none;
+}
+.nav-gioco:hover{background: rgba(255,209,102,.22)}
+
 .content{min-width:0}
 .grid{
   display:grid;
