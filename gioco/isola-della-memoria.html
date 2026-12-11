@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>L'Isola della Memoria</title>
+  <style>
+:root{
+  --mare:#0b4f7a; --mare2:#0e6ba8; --sabbia:#fff4d6; --sabbia2:#ffe7a8;
+  --testo:#1d2a3a; --muto:#5b6b80; --verde:#2fbf71; --rosso:#ef4f4f; --oro:#ffb400;
+  --viola:#7b5cff; --radius:18px; --ombra:0 8px 24px rgba(0,0,0,.18);
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--sans); color:var(--testo);
+  background: radial-gradient(900px 500px at 20% 0%, #3fa9e0 0%, var(--mare2) 40%, var(--mare) 100%);
+  min-height:100vh;
+}
+#app{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+h1,h2,h3{margin:.2em 0}
+.titolo-gioco{color:#fff;text-align:center;font-size:clamp(28px,5vw,44px);text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.sotto{color:#dff1ff;text-align:center;margin-top:0}
+.carta{background:var(--sabbia);border-radius:var(--radius);box-shadow:var(--ombra);padding:18px;margin:14px 0}
+.riga{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spazio{flex:1}
+.muto{color:var(--muto)}
+.piccolo{font-size:14px}
+.btn{
+  font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;
+  background:var(--viola);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .08s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.verde{background:var(--verde)} .btn.oro{background:var(--oro);color:#3a2a00}
+.btn.chiaro{background:#fff;color:var(--testo)} .btn.rosso{background:var(--rosso)}
+.btn.grande{font-size:20px;padding:16px 26px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.barra{display:flex;align-items:center;gap:12px;color:#fff;font-weight:700;flex-wrap:wrap}
+.barra .pill{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px}
+.avatar{font-size:34px}
+.giocatori{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.giocatore{background:#fff;border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;box-shadow:var(--ombra);border:3px solid transparent;font:inherit}
+.giocatore:hover{border-color:var(--oro)}
+.giocatore .avatar{font-size:54px;display:block}
+.avatari{display:flex;flex-wrap:wrap;gap:6px}
+.avatari button{font-size:30px;background:#fff;border:3px solid transparent;border-radius:12px;cursor:pointer;padding:4px 8px}
+.avatari button.sel{border-color:var(--viola)}
+input[type=text],input[type=number],select{font:inherit;font-size:20px;padding:10px 14px;border-radius:12px;border:2px solid #c9b98a;background:#fff;min-width:0}
+.mappa{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:14px}
+.isola{
+  position:relative;text-align:left;font:inherit;cursor:pointer;border:0;border-radius:28px;padding:16px;
+  background:linear-gradient(180deg,var(--sabbia) 0%,var(--sabbia2) 100%);box-shadow:var(--ombra);min-height:150px;
+}
+.isola:hover{transform:translateY(-3px)}
+.isola .icona{font-size:44px}
+.isola .num{position:absolute;top:10px;right:14px;font-weight:800;color:var(--muto)}
+.isola .nome{font-weight:800;font-size:18px;margin:4px 0}
+.isola .stelle{font-size:22px;letter-spacing:2px}
+.isola.chiusa{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.ripasso{background:linear-gradient(90deg,#ffe08a,#ffc46b)}
+.stelle-vuote{opacity:.35;filter:grayscale(1)}
+.domanda .grande{font-size:clamp(34px,7vw,64px);font-weight:800;text-align:center;margin:14px 0;word-break:break-word}
+.domanda .testo{font-size:20px;font-weight:700;text-align:center}
+.opzioni{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:560px){.opzioni{grid-template-columns:1fr}}
+.opzione{font:inherit;font-size:19px;font-weight:700;background:#fff;border:3px solid #e2d6b0;border-radius:16px;padding:14px;cursor:pointer;text-align:center}
+.opzione:hover{border-color:var(--viola)}
+.opzione.giusta{background:#d8f7e6;border-color:var(--verde)}
+.opzione.sbagliata{background:#ffe0e0;border-color:var(--rosso)}
+.esito{margin-top:14px;padding:12px 14px;border-radius:14px;font-weight:700}
+.esito.ok{background:#d8f7e6} .esito.no{background:#ffe0e0}
+.progresso{height:12px;background:rgba(255,255,255,.3);border-radius:999px;overflow:hidden;margin:8px 0}
+.progresso > div{height:100%;background:var(--oro);transition:width .3s}
+.timer{font-variant-numeric:tabular-nums}
+.testo-lettura{font-size:20px;line-height:1.6;background:#fff;padding:18px;border-radius:14px}
+.oggetto-grande{font-size:96px;text-align:center}
+.catena-slot{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:#fff;border-radius:14px;padding:8px}
+.catena-slot span,.scelte-catena button{font-size:20px;background:#fff;border:2px solid #e2d6b0;border-radius:12px;padding:8px 10px}
+.scelte-catena{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.scelte-catena button{cursor:pointer;font:inherit;font-size:20px}
+.scelte-catena button:disabled{opacity:.3}
+.griglia-caccia{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.griglia-caccia button{font:inherit;font-size:17px;padding:8px 4px;border-radius:10px;border:2px solid #e2d6b0;background:#fff;cursor:pointer}
+.griglia-caccia button.sel{background:#e7e0ff;border-color:var(--viola)}
+.griglia-caccia button.giusta{background:#d8f7e6;border-color:var(--verde)}
+.griglia-caccia button.sbagliata{background:#ffe0e0;border-color:var(--rosso)}
+.schedario-griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.carta-sched{font:inherit;background:#fff;border:2px solid #e2d6b0;border-radius:12px;padding:8px;text-align:center;cursor:pointer}
+.carta-sched .n{font-weight:800;color:var(--viola)}
+.carta-sched .e{font-size:28px}
+.carta-sched.pers{border-color:var(--verde)}
+.box{display:inline-block;margin-right:6px;padding:4px 10px;border-radius:999px;background:#fff;font-weight:700}
+.medaglie{display:flex;flex-wrap:wrap;gap:10px}
+.medaglia{background:#fff;border-radius:14px;padding:10px 12px;text-align:center;min-width:120px}
+.medaglia .e{font-size:30px}
+.medaglia.no{opacity:.35;filter:grayscale(1)}
+table{border-collapse:collapse;width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid #eadfbf;text-align:left}
+.risultato .stelle{font-size:56px;text-align:center}
+.risultato .punti{font-size:24px;text-align:center;font-weight:800}
+.suggerimento{background:#fff;border-left:6px solid var(--oro);padding:10px 14px;border-radius:10px;margin:10px 0}
+#festa{pointer-events:none;position:fixed;inset:0;overflow:hidden}
+#festa span{position:absolute;top:-40px;font-size:30px;animation:cade 2.2s linear forwards}
+@keyframes cade{to{transform:translateY(110vh) rotate(540deg)}}
+.vite{font-size:22px}
+.lampo{animation:lampo .4s}
+@keyframes lampo{50%{transform:scale(1.08)}}
+
+</style>
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <div id="festa" aria-hidden="true"></div>
+  <script>
+(() => {
+// Codice delle 10 consonanti (conversione fonetica del corso Promemoria).
+// Conta il suono, non la lettera; vocali e h non contano; le doppie contano una volta.
+
+const CODICE = [
+  { cifra: 0, suoni: 's, z, sc dolce', trucco: 'Zero comincia con la z' },
+  { cifra: 1, suoni: 't, d', trucco: 'la t ha una sola asta' },
+  { cifra: 2, suoni: 'n, gn', trucco: 'la n ha due gambe' },
+  { cifra: 3, suoni: 'm', trucco: 'la m ha tre gambe' },
+  { cifra: 4, suoni: 'r', trucco: "la r è l'ultima consonante di quattRo" },
+  { cifra: 5, suoni: 'l, gl', trucco: 'L vale 50 nei numeri romani' },
+  { cifra: 6, suoni: 'c e g dolci (ci, ce, gi, ge)', trucco: 'la G maiuscola somiglia a un 6' },
+  { cifra: 7, suoni: 'c e g dure, k, q', trucco: 'la K si disegna con due 7' },
+  { cifra: 8, suoni: 'f, v', trucco: "la f in corsivo ha due anelli come l'8" },
+  { cifra: 9, suoni: 'p, b', trucco: 'la p è un 9 allo specchio, la b un 9 capovolto' },
+];
+
+const VOCALI = new Set(['a', 'e', 'i', 'o', 'u', 'y']);
+const SEMPLICI = { s: '0', z: '0', t: '1', d: '1', n: '2', m: '3', r: '4', l: '5', j: '6', k: '7', q: '7', f: '8', v: '8', w: '8', p: '9', b: '9' };
+
+function normalizza(parola) {
+  return String(parola || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z]/g, '');
+}
+
+// Restituisce la stringa di cifre (può iniziare con 0, es. "sole" → "05").
+function parolaInNumero(parola) {
+  const w = normalizza(parola);
+  let out = '';
+  let i = 0;
+  while (i < w.length) {
+    const c = w[i];
+    const next = w[i + 1];
+    if (VOCALI.has(c) || c === 'h') { i++; continue; }
+
+    // sc dolce (sce, sci) → 0
+    if (c === 's' && next === 'c' && (w[i + 2] === 'e' || w[i + 2] === 'i')) {
+      out += '0';
+      i += 2;
+      continue;
+    }
+    // gn → 2
+    if (c === 'g' && next === 'n') {
+      out += '2';
+      i += 2;
+      while (w[i] === 'n') i++;
+      continue;
+    }
+    // gl + i → 5
+    if (c === 'g' && next === 'l' && w[i + 2] === 'i') {
+      out += '5';
+      i += 2;
+      continue;
+    }
+    if (c === 'c' || c === 'g') {
+      let j = i + 1;
+      while (w[j] === c) j++; // doppia
+      if (w[j] === 'h') { out += '7'; i = j + 1; continue; }
+      const v = w[j];
+      out += (v === 'e' || v === 'i') ? '6' : '7';
+      i = j;
+      continue;
+    }
+    if (c === 'x') { out += '70'; i++; continue; }
+    const cifra = SEMPLICI[c];
+    if (cifra !== undefined) {
+      out += cifra;
+      let j = i + 1;
+      while (w[j] === c) j++; // doppia
+      i = j;
+      continue;
+    }
+    i++;
+  }
+  return out;
+}
+
+function verificaParola(parola, numero) {
+  return parolaInNumero(parola) === String(numero);
+}
+
+// Spezza una data o un numero in pezzi dello schedario (coppie di cifre;
+// se le cifre sono dispari il primo pezzo è da una cifra: 476 → 4 + 76).
+function spezzaNumero(numero) {
+  const s = String(numero);
+  const pezzi = [];
+  let i = 0;
+  if (s.length % 2 === 1) { pezzi.push(s[0]); i = 1; }
+  for (; i < s.length; i += 2) pezzi.push(s.slice(i, i + 2));
+  return pezzi;
+}
+
+// Contenuti del gioco, presi dalla guida del corso «Corso di memoria e metodo di studio».
+
+// Schedario numerico per i bimbi (corso Promemoria), con le correzioni proposte
+// nella guida: 22 nonno, 02 zaino, 77 cuoco, 67 giacca, 82 fune, 94 pera, 89 fiaba.
+// 24, 44 e 68 non avevano una parola adatta: nero, aurora, ciuffo (si possono cambiare nel gioco).
+const RAW = [
+  ['0', 'osso', '🦴'], ['1', 'tè', '🍵'], ['2', 'Noè', '🌈'], ['3', 'amo', '🎣'], ['4', 're', '🤴'],
+  ['5', 'ali', '🦋'], ['6', 'ciao', '👋'], ['7', 'oca', '🦢'], ['8', 'via', '🛣️'], ['9', 'boa', '🐍'],
+  ['00', 'sasso', '🪨'], ['01', 'sedie', '🪑'], ['02', 'zaino', '🎒'], ['03', 'scimmia', '🐒'], ['04', 'suora', '📿'],
+  ['05', 'sole', '☀️'], ['06', 'seggio', '💺'], ['07', 'secchio', '🪣'], ['08', 'sofà', '🛋️'], ['09', 'spia', '🕵️'],
+  ['10', 'tazza', '☕'], ['11', 'tetto', '🏠'], ['12', 'tonno', '🐟'], ['13', 'duomo', '⛪'], ['14', 'toro', '🐂'],
+  ['15', 'tela', '🖼️'], ['16', 'doccia', '🚿'], ['17', 'tacco', '👠'], ['18', 'tuffo', '🏊'], ['19', 'tappo', '🍾'],
+  ['20', 'naso', '👃'], ['21', 'nido', '🐣'], ['22', 'nonno', '👴'], ['23', 'gnomo', '🧙'], ['24', 'nero', '🐈‍⬛'],
+  ['25', 'Nilo', '🐊'], ['26', 'noce', '🌰'], ['27', 'nicchia', '🕳️'], ['28', 'nave', '🚢'], ['29', 'nube', '☁️'],
+  ['30', 'mazza', '🏏'], ['31', 'moto', '🏍️'], ['32', 'mano', '✋'], ['33', 'mamma', '👩'], ['34', 'muro', '🧱'],
+  ['35', 'molla', '🌀'], ['36', 'mici', '🐱'], ['37', 'mucca', '🐄'], ['38', 'muffa', '🦠'], ['39', 'mappa', '🗺️'],
+  ['40', 'razzo', '🚀'], ['41', 'rete', '🥅'], ['42', 'rana', '🐸'], ['43', 'ramo', '🌿'], ['44', 'aurora', '🌅'],
+  ['45', 'rullo', '🥁'], ['46', 'raggio', '🔆'], ['47', 'riga', '📏'], ['48', 'rovo', '🥀'], ['49', 'arpa', '🎶'],
+  ['50', 'lazo', '🤠'], ['51', 'letto', '🛏️'], ['52', 'leone', '🦁'], ['53', 'lama', '🦙'], ['54', 'lire', '💶'],
+  ['55', 'Lola', '🪆'], ['56', 'legge', '⚖️'], ['57', 'lago', '🏞️'], ['58', 'lava', '🌋'], ['59', 'lupo', '🐺'],
+  ['60', 'gesso', '🖍️'], ['61', 'jet', '✈️'], ['62', 'genio', '🧞'], ['63', 'cima', '🏔️'], ['64', 'cero', '🕯️'],
+  ['65', 'gel', '🧴'], ['66', 'ciuccio', '🍼'], ['67', 'giacca', '🧥'], ['68', 'ciuffo', '💇'], ['69', 'jeep', '🚙'],
+  ['70', 'casa', '🏡'], ['71', 'chiodo', '🔩'], ['72', 'cane', '🐕'], ['73', 'gomma', '🛞'], ['74', 'carro', '🛒'],
+  ['75', 'colla', '🍯'], ['76', 'ghiaccio', '🧊'], ['77', 'cuoco', '👨‍🍳'], ['78', 'caffè', '🫘'], ['79', 'gabbia', '🦜'],
+  ['80', 'vasi', '🏺'], ['81', 'fata', '🧚'], ['82', 'fune', '🪢'], ['83', 'fiamma', '🔥'], ['84', 'faro', '🗼'],
+  ['85', 'vela', '⛵'], ['86', 'ufficio', '🏢'], ['87', 'foca', '🦭'], ['88', 'fave', '🫛'], ['89', 'fiaba', '📖'],
+  ['90', 'pizza', '🍕'], ['91', 'piatto', '🍽️'], ['92', 'pugno', '👊'], ['93', 'piuma', '🪶'], ['94', 'pera', '🍐'],
+  ['95', 'palla', '⚽'], ['96', 'bacio', '💋'], ['97', 'bic', '🖊️'], ['98', 'puffi', '💙'], ['99', 'pipa', '🫧'],
+  ['100', 'discesa', '🛷'],
+];
+const SCHEDARIO = RAW.map(([numero, parola, emoji]) => ({ numero, parola, emoji }));
+
+// Blocchi del calendario del corso (dalla tappa 4 in poi, 20 numeri a settimana circa).
+const BLOCCHI = [
+  { id: 'b0', nome: '0–9 e 00–09', numeri: SCHEDARIO.slice(0, 20).map(c => c.numero) },
+  { id: 'b1', nome: '10–29', numeri: range(10, 29) },
+  { id: 'b2', nome: '30–49', numeri: range(30, 49) },
+  { id: 'b3', nome: '50–69', numeri: range(50, 69) },
+  { id: 'b4', nome: '70–89', numeri: range(70, 89) },
+  { id: 'b5', nome: '90–100', numeri: range(90, 100) },
+];
+function range(a, b) { const r = []; for (let i = a; i <= b; i++) r.push(String(i)); return r; }
+
+// Parole extra per il codice (oltre a quelle dello schedario).
+const PAROLE_CODICE = [
+  'gatto', 'mela', 'pane', 'luna', 'fiore', 'barca', 'topo', 'gelato', 'nuvola', 'fragola',
+  'nido', 'mulo', 'lana', 'riso', 'cena', 'piede', 'ricotta', 'metallo', 'carne', 'flauto',
+  'tribuna', 'dado', 'lume', 'rosa', 'mare', 'neve', 'fumo', 'tavolo', 'libro', 'matita',
+  'gufo', 'pollo', 'banana', 'limone', 'bosco', 'dente', 'regalo', 'treno', 'cavallo', 'pesce',
+];
+
+// Tappa 2: parole astratte → simbolo (dalla guida del corso, più qualche aggiunta).
+const SIMBOLI = [
+  { parola: 'pace', simbolo: 'colomba con il ramo d\'ulivo', emoji: '🕊️' },
+  { parola: 'tempo', simbolo: 'clessidra', emoji: '⏳' },
+  { parola: 'giustizia', simbolo: 'bilancia', emoji: '⚖️' },
+  { parola: 'amicizia', simbolo: 'due mani che si stringono', emoji: '🤝' },
+  { parola: 'paura', simbolo: 'fantasma', emoji: '👻' },
+  { parola: 'velocità', simbolo: 'ghepardo', emoji: '🐆' },
+  { parola: 'silenzio', simbolo: 'dito sulle labbra', emoji: '🤫' },
+  { parola: 'ricchezza', simbolo: 'forziere d\'oro', emoji: '💰' },
+  { parola: 'memoria', simbolo: 'elefante', emoji: '🐘' },
+  { parola: 'coraggio', simbolo: 'leone', emoji: '🦁' },
+  { parola: 'libertà', simbolo: 'uccellino che esce dalla gabbia', emoji: '🐦' },
+  { parola: 'fortuna', simbolo: 'quadrifoglio', emoji: '🍀' },
+  { parola: 'vittoria', simbolo: 'coppa', emoji: '🏆' },
+  { parola: 'energia', simbolo: 'fulmine', emoji: '⚡' },
+  { parola: 'sapere', simbolo: 'pila di libri', emoji: '📚' },
+  { parola: 'tristezza', simbolo: 'nuvola che piove', emoji: '🌧️' },
+  { parola: 'idea', simbolo: 'lampadina', emoji: '💡' },
+  { parola: 'sonno', simbolo: 'faccina che russa', emoji: '😴' },
+];
+
+// Tappa 2: parole-ponte per nomi difficili.
+const PONTI = [
+  { parola: 'Longobardi', ponte: 'lunghe barbe', emoji: '🧔' },
+  { parola: 'Carlo Magno', ponte: 'Carlo che mangia', emoji: '🍝' },
+  { parola: 'magnifico', ponte: 'mangi un fico', emoji: '🫐' },
+  { parola: 'Mesopotamia', ponte: 'mezza patata', emoji: '🥔' },
+  { parola: 'Marte', ponte: 'martello', emoji: '🔨' },
+  { parola: 'Saturno', ponte: 'il suo turno in fila', emoji: '🧍' },
+  { parola: 'Mercurio', ponte: 'il mercato', emoji: '🛒' },
+  { parola: 'Venezia', ponte: 'vene di zia', emoji: '🩸' },
+];
+
+// Tappa 3: oggetti per catene e coppie.
+const OGGETTI = [
+  ['mela', '🍎'], ['chiave', '🔑'], ['ombrello', '☂️'], ['scarpa', '👟'], ['orologio', '⏰'],
+  ['banana', '🍌'], ['chitarra', '🎸'], ['pinguino', '🐧'], ['bicicletta', '🚲'], ['candela', '🕯️'],
+  ['torta', '🎂'], ['telefono', '📱'], ['palloncino', '🎈'], ['corona', '👑'], ['dinosauro', '🦕'],
+  ['robot', '🤖'], ['fragola', '🍓'], ['martello', '🔨'], ['cappello', '🎩'], ['lumaca', '🐌'],
+  ['razzo', '🚀'], ['gelato', '🍦'], ['tartaruga', '🐢'], ['libro', '📕'], ['occhiali', '👓'],
+  ['calzino', '🧦'], ['ape', '🐝'], ['trombone', '🎺'], ['polpo', '🐙'], ['ananas', '🍍'],
+  ['forbici', '✂️'], ['magnete', '🧲'], ['squalo', '🦈'], ['carota', '🥕'], ['dado', '🎲'],
+  ['lampadina', '💡'], ['fungo', '🍄'], ['aquilone', '🪁'], ['granchio', '🦀'], ['zucca', '🎃'],
+].map(([parola, emoji]) => ({ parola, emoji }));
+
+const PIANETI = [
+  ['Mercurio', '🌡️'], ['Venere', '💃'], ['Terra', '🌍'], ['Marte', '🔨'],
+  ['Giove', '⚡'], ['Saturno', '💍'], ['Urano', '🌀'], ['Nettuno', '🔱'],
+].map(([parola, emoji]) => ({ parola, emoji }));
+
+// Tappa 6: date di storia.
+const DATE = [
+  { anno: '476', evento: 'Cade l\'Impero romano d\'Occidente' },
+  { anno: '568', evento: 'I Longobardi arrivano in Italia' },
+  { anno: '622', evento: 'Egira di Maometto' },
+  { anno: '732', evento: 'Battaglia di Poitiers' },
+  { anno: '800', evento: 'Carlo Magno incoronato imperatore' },
+  { anno: '1096', evento: 'Comincia la prima crociata' },
+  { anno: '1215', evento: 'Magna Charta in Inghilterra' },
+  { anno: '1453', evento: 'Cade Costantinopoli' },
+  { anno: '1492', evento: 'Colombo arriva in America' },
+  { anno: '1517', evento: 'Lutero affigge le 95 tesi' },
+  { anno: '1789', evento: 'Rivoluzione francese' },
+  { anno: '1861', evento: 'Unità d\'Italia' },
+  { anno: '1946', evento: 'Nasce la Repubblica italiana' },
+  { anno: '1969', evento: 'Il primo uomo sulla Luna' },
+];
+
+// Tappa 1 e 7: testi brevi con domande (nuovi, per non rovinare i test del corso).
+const TESTI = [
+  {
+    id: 'camaleonte',
+    titolo: 'Il camaleonte',
+    testo: 'Il camaleonte è un rettile famoso per una dote speciale: cambia colore. Molti pensano che lo faccia per nascondersi, ma di solito non è così. Cambia colore soprattutto per comunicare con gli altri camaleonti, per esempio quando è arrabbiato o vuole attirare una compagna, e per regolare la temperatura del corpo: quando ha freddo diventa più scuro, perché i colori scuri assorbono più calore. Sotto la pelle ha cellule con minuscoli cristalli; quando questi si avvicinano o si allontanano, la luce viene riflessa in modo diverso e il colore cambia. Anche gli occhi sono straordinari: si muovono ognuno per conto suo, così il camaleonte può guardare avanti e indietro nello stesso momento. Per cacciare usa la lingua, che può essere lunga quasi il doppio del suo corpo e scatta fuori in una frazione di secondo per catturare gli insetti. Circa metà delle specie di camaleonte vive in Madagascar, una grande isola al largo dell\'Africa.',
+    domande: [
+      { d: 'Perché il camaleonte cambia colore, di solito?', giusta: 'Per comunicare e regolare la temperatura', altre: ['Per nascondersi dai predatori', 'Perché cambia la stagione', 'Per digerire meglio'] },
+      { d: 'Cosa fa quando ha freddo?', giusta: 'Diventa più scuro', altre: ['Diventa più chiaro', 'Diventa verde', 'Si nasconde sotto terra'] },
+      { d: 'Quanto può essere lunga la sua lingua?', giusta: 'Quasi il doppio del corpo', altre: ['Come una zampa', 'Metà del corpo', 'Dieci volte il corpo'] },
+      { d: 'Dove vive circa metà delle specie?', giusta: 'In Madagascar', altre: ['In Australia', 'In Brasile', 'In India'] },
+    ],
+  },
+  {
+    id: 'vulcani',
+    titolo: 'I vulcani',
+    testo: 'Sotto i nostri piedi, a molti chilometri di profondità, le rocce sono così calde da fondere. Questa roccia fusa si chiama magma. Il magma è più leggero delle rocce che lo circondano, perciò tende a salire e si raccoglie in una specie di serbatoio, la camera magmatica. Quando la pressione diventa troppo forte, il magma risale lungo un condotto ed esce dal cratere: da quel momento non si chiama più magma ma lava. Alcuni vulcani eruttano in modo tranquillo, con fiumi di lava che scorrono lenti; altri esplodono e lanciano in aria cenere e lapilli. In Italia ci sono vulcani famosi. L\'Etna, in Sicilia, è il vulcano attivo più alto d\'Europa. Il Vesuvio, vicino a Napoli, nel 79 dopo Cristo seppellì sotto la cenere la città di Pompei, che gli archeologi hanno ritrovato quasi intatta. I vulcani non portano solo distruzione: la cenere rende la terra molto fertile, e per questo da sempre le persone coltivano vigne e frutteti sulle loro pendici.',
+    domande: [
+      { d: 'Come si chiama la roccia fusa quando è ancora sotto terra?', giusta: 'Magma', altre: ['Lava', 'Lapillo', 'Cratere'] },
+      { d: 'Perché il magma sale?', giusta: 'È più leggero delle rocce intorno', altre: ['Lo spinge il vento', 'È attirato dal Sole', 'È più freddo delle rocce'] },
+      { d: 'Quale città seppellì il Vesuvio nel 79 d.C.?', giusta: 'Pompei', altre: ['Napoli', 'Catania', 'Roma'] },
+      { d: 'Perché si coltiva sulle pendici dei vulcani?', giusta: 'La cenere rende la terra fertile', altre: ['Fa più caldo d\'inverno', 'Piove di più', 'Non ci sono insetti'] },
+    ],
+  },
+  {
+    id: 'piramidi',
+    titolo: 'Le piramidi di Giza',
+    testo: 'Vicino al Cairo, in Egitto, si trovano le piramidi di Giza, costruite più di 4.500 anni fa. La più grande è quella del faraone Cheope: in origine era alta circa 146 metri e per quasi quattromila anni è stata la costruzione più alta del mondo. Le piramidi erano tombe. Gli Egizi credevano che dopo la morte il faraone continuasse a vivere, e la piramide doveva proteggere il suo corpo e i tesori che lo accompagnavano nell\'aldilà. Per costruire la piramide di Cheope servirono più di due milioni di blocchi di pietra, alcuni pesanti come un elefante. Per molto tempo si è pensato che a lavorare fossero schiavi, ma le scoperte degli archeologi raccontano un\'altra storia: gli operai erano lavoratori pagati, che vivevano in un villaggio vicino al cantiere, mangiavano pane e carne e, se si ferivano, venivano curati. I blocchi arrivavano anche via fiume, sul Nilo, e venivano trascinati su rampe con slitte di legno.',
+    domande: [
+      { d: 'A cosa servivano le piramidi?', giusta: 'Erano tombe dei faraoni', altre: ['Erano templi per pregare', 'Erano case dei sacerdoti', 'Erano magazzini di grano'] },
+      { d: 'Quanto era alta in origine la piramide di Cheope?', giusta: 'Circa 146 metri', altre: ['Circa 46 metri', 'Circa 300 metri', 'Circa 1.000 metri'] },
+      { d: 'Chi costruì le piramidi, secondo gli archeologi?', giusta: 'Operai pagati', altre: ['Schiavi in catene', 'Soldati romani', 'I faraoni stessi'] },
+      { d: 'Come venivano spostati i blocchi?', giusta: 'Sul Nilo e su slitte lungo rampe', altre: ['Con camion', 'Con elefanti', 'Rotolando giù dalle colline'] },
+    ],
+  },
+  {
+    id: 'colibri',
+    titolo: 'Il colibrì',
+    testo: 'Il colibrì è un uccello piccolissimo che vive soltanto nelle Americhe. La specie più piccola, il colibrì ape di Cuba, è lunga appena 5 o 6 centimetri ed è l\'uccello più piccolo del mondo. Il colibrì è un campione di volo: può restare fermo a mezz\'aria come un elicottero ed è l\'unico uccello capace di volare anche all\'indietro. Per farlo batte le ali velocissimo, in alcune specie più di cinquanta volte al secondo; il ronzio che si sente è il motivo del suo nome in inglese, «uccello che ronza». Tutto questo movimento consuma moltissima energia. Il cuore di un colibrì può battere più di mille volte al minuto, e ogni giorno l\'uccellino deve mangiare circa metà del suo peso. Si nutre soprattutto del nettare dei fiori, che succhia con un becco lungo e sottile, e intanto trasporta il polline da un fiore all\'altro. Di notte, per risparmiare energia, cade in una specie di letargo leggero.',
+    domande: [
+      { d: 'Dove vivono i colibrì?', giusta: 'Solo nelle Americhe', altre: ['In tutto il mondo', 'Solo in Africa', 'In Europa e in Asia'] },
+      { d: 'Cosa sa fare il colibrì che nessun altro uccello sa fare?', giusta: 'Volare all\'indietro', altre: ['Nuotare sott\'acqua', 'Volare di notte', 'Parlare'] },
+      { d: 'Quanto mangia ogni giorno?', giusta: 'Circa metà del suo peso', altre: ['Un solo fiore', 'Il doppio del suo peso', 'Niente, beve soltanto'] },
+      { d: 'Cosa fa di notte per risparmiare energia?', giusta: 'Cade in un letargo leggero', altre: ['Vola più piano', 'Mangia di più', 'Migra verso sud'] },
+    ],
+  },
+];
+
+// Tappa 7: parole per la caccia (scrematura).
+const PAROLE_CACCIA = [
+  ['vulcano', ['vulcani', 'volcano', 'vulcanico', 'balcone']],
+  ['pinguino', ['pinguini', 'pingue', 'puntino', 'pennino']],
+  ['castello', ['castelli', 'cestello', 'coltello', 'cammello']],
+  ['farfalla', ['farfalle', 'fanfara', 'falla', 'farina']],
+  ['pianeta', ['pianete', 'pianta', 'pineta', 'planata']],
+  ['1492', ['1429', '1942', '1294', '1491']],
+  ['476', ['467', '674', '746', '486']],
+  ['tartaruga', ['tartarughe', 'tartufo', 'tarantola', 'tartina']],
+];
+
+// Logica del gioco senza interfaccia: generatori di domande, punteggi,
+// ripasso distanziato (scatola di Leitner) e profilo. Testabile con node --test.
+
+
+
+// ---------- casualità ----------
+function creaRng(seed = Date.now()) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function mescola(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pesca(arr, n, rng) { return mescola(arr, rng).slice(0, n); }
+function uno(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
+
+// Domanda a scelta multipla: { tipo:'scelta', testo, emoji?, opzioni:[...], giusta: indice }
+function scelta(testo, giusta, altre, rng, extra = {}) {
+  const opzioni = mescola([giusta, ...altre], rng);
+  return { tipo: 'scelta', testo, opzioni, giusta: opzioni.indexOf(giusta), ...extra };
+}
+
+// ---------- schedario personale ----------
+function schedarioDi(profilo) {
+  const pers = profilo?.schedario || {};
+  return SCHEDARIO.map(c => (pers[c.numero] ? { ...c, ...pers[c.numero], personale: true } : c));
+}
+function cartaDi(schedario, numero) { return schedario.find(c => c.numero === String(numero)); }
+function etichetta(c) { return `${c.emoji || ''} ${c.parola}`.trim(); }
+
+// ---------- isola 1 e 7: lettura ----------
+function contaParole(testo) { return String(testo).trim().split(/\s+/).filter(Boolean).length; }
+// Oltre questa velocità un ragazzo non può aver letto davvero: il risultato non vale per il record.
+const PAM_MASSIME = 600;
+function calcolaPam(parole, secondi) { return secondi > 0 ? Math.round(parole * 60 / secondi) : 0; }
+function calcolaRendimento(pam, cc) { return Math.round(pam * cc / 100); }
+function preparaTesto(id, rng) {
+  const t = TESTI.find(x => x.id === id) || uno(TESTI, rng);
+  return {
+    ...t,
+    parole: contaParole(t.testo),
+    domande: t.domande.map(q => scelta(q.d, q.giusta, q.altre, rng)),
+  };
+}
+
+// ---------- isola 2: immagini vive ----------
+function domandeImmagini(rng, n = 10) {
+  const out = [];
+  const simboli = pesca(SIMBOLI, Math.ceil(n * 0.6), rng);
+  for (const s of simboli) {
+    const altre = pesca(SIMBOLI.filter(x => x.parola !== s.parola), 3, rng).map(x => `${x.emoji} ${x.simbolo}`);
+    out.push(scelta(`Quale immagine fa «vedere» la parola «${s.parola}»?`, `${s.emoji} ${s.simbolo}`, altre, rng, { grande: s.parola }));
+  }
+  const ponti = pesca(PONTI, n - simboli.length, rng);
+  for (const p of ponti) {
+    const altre = pesca(PONTI.filter(x => x.parola !== p.parola), 3, rng).map(x => `${x.emoji} ${x.ponte}`);
+    out.push(scelta(`Quale parola-ponte suona come «${p.parola}»?`, `${p.emoji} ${p.ponte}`, altre, rng, { grande: p.parola }));
+  }
+  return mescola(out, rng);
+}
+
+// ---------- isola 3: catene ----------
+function creaCatena(rng, lunghezza) { return pesca(OGGETTI, lunghezza, rng); }
+// Punteggio della catena: quanti oggetti sono al posto giusto.
+function valutaCatena(catena, risposta) {
+  let giusti = 0;
+  catena.forEach((o, i) => { if (risposta[i] && risposta[i].parola === o.parola) giusti++; });
+  return giusti;
+}
+
+// ---------- isola 4: codice ----------
+const BANCA_CODICE = [...new Set([...PAROLE_CODICE, ...SCHEDARIO.map(c => c.parola)])]
+  .map(p => ({ parola: p, numero: parolaInNumero(p) }))
+  .filter(x => x.numero.length >= 1);
+
+function domandeCodice(rng, n = 10) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const tipo = i < 3 ? 'cifra' : uno(['parola', 'numero', 'parola', 'numero', 'cifraInv'], rng);
+    if (tipo === 'cifra') {
+      const c = uno(CODICE, rng);
+      const altre = pesca(CODICE.filter(x => x.cifra !== c.cifra), 3, rng).map(x => x.suoni);
+      out.push(scelta(`Che suono ha la cifra ${c.cifra}?`, c.suoni, altre, rng, { grande: String(c.cifra), aiuto: c.trucco }));
+    } else if (tipo === 'cifraInv') {
+      const c = uno(CODICE, rng);
+      const altre = pesca(CODICE.filter(x => x.cifra !== c.cifra), 3, rng).map(x => String(x.cifra));
+      out.push(scelta(`Quale cifra ha il suono «${c.suoni}»?`, String(c.cifra), altre, rng, { aiuto: c.trucco }));
+    } else if (tipo === 'parola') {
+      const w = uno(BANCA_CODICE.filter(x => x.numero.length >= 2 && x.numero.length <= 4), rng);
+      out.push({ tipo: 'scrivi', testo: 'Che numero nasconde questa parola?', grande: w.parola, risposta: w.numero, aiuto: 'Conta i suoni delle consonanti; vocali e h non contano, le doppie valgono una volta.' });
+    } else {
+      const w = uno(BANCA_CODICE.filter(x => x.numero.length === 2 || x.numero.length === 3), rng);
+      const altre = pesca(BANCA_CODICE.filter(x => x.numero !== w.numero), 3, rng).map(x => x.parola);
+      out.push(scelta('Quale parola nasconde questo numero?', w.parola, altre, rng, { grande: w.numero }));
+    }
+  }
+  return out;
+}
+
+// ---------- isola 5: schedario ----------
+function domandeSchedario(rng, schedario, numeri, n = 12) {
+  const carte = numeri.map(x => cartaDi(schedario, x)).filter(Boolean);
+  const scelte = [];
+  while (scelte.length < n) scelte.push(...mescola(carte, rng));
+  return scelte.slice(0, n).map((c, i) => {
+    if (i % 3 === 2) {
+      return { tipo: 'scrivi', testo: 'Che numero è questa immagine?', grande: etichetta(c), risposta: c.numero, carta: c.numero, veloce: true };
+    }
+    // distrattori: preferisci numeri con la stessa prima cifra (più insidiosi)
+    const simili = schedario.filter(x => x.numero !== c.numero && x.numero[0] === c.numero[0]);
+    const pool = simili.length >= 3 ? simili : schedario.filter(x => x.numero !== c.numero);
+    const altre = pesca(pool, 3, rng).map(etichetta);
+    return scelta('Qual è l\'immagine di questo numero?', etichetta(c), altre, rng, { grande: c.numero, carta: c.numero, veloce: true });
+  });
+}
+
+// ---------- isola 6: date ----------
+function immaginiData(schedario, anno) {
+  return spezzaNumero(anno).map(p => cartaDi(schedario, p));
+}
+function testoImmagini(carte) { return carte.map(etichetta).join(' + '); }
+
+function domandeDate(rng, schedario, n = 10) {
+  const date = [];
+  while (date.length < n) date.push(...mescola(DATE, rng));
+  return date.slice(0, n).map((d, i) => {
+    const altre = pesca(DATE.filter(x => x.anno !== d.anno), 3, rng);
+    if (i % 3 === 0) {
+      return scelta(`In che anno? ${d.evento}`, d.anno, altre.map(x => x.anno), rng, { carta: `data:${d.anno}`, aiuto: `${d.anno} = ${testoImmagini(immaginiData(schedario, d.anno))}` });
+    }
+    if (i % 3 === 1) {
+      return scelta(`${d.evento} (${d.anno}). Quali immagini dello schedario?`, testoImmagini(immaginiData(schedario, d.anno)), altre.map(x => testoImmagini(immaginiData(schedario, x.anno))), rng, { carta: `data:${d.anno}` });
+    }
+    return { tipo: 'scrivi', testo: `${d.evento}: scrivi l'anno.`, grande: testoImmagini(immaginiData(schedario, d.anno)), risposta: d.anno, carta: `data:${d.anno}` };
+  });
+}
+
+// ---------- isola 7: caccia alla parola ----------
+function creaCaccia(rng, celle = 40) {
+  const [bersaglio, simili] = uno(PAROLE_CACCIA, rng);
+  const quante = 3 + Math.floor(rng() * 4);
+  const riempitivi = OGGETTI.map(o => o.parola).filter(p => p !== bersaglio);
+  const parole = [];
+  for (let i = 0; i < quante; i++) parole.push(bersaglio);
+  while (parole.length < celle) parole.push(rng() < 0.45 ? uno(simili, rng) : uno(riempitivi, rng));
+  return { bersaglio, quante, parole: mescola(parole, rng) };
+}
+
+// ---------- isola 8: castello finale ----------
+function domandeFinale(rng, schedario, n = 12) {
+  const tutti = [
+    ...domandeImmagini(rng, 4),
+    ...domandeCodice(rng, 8).slice(3),
+    ...domandeSchedario(rng, schedario, schedario.map(c => c.numero), 6),
+    ...domandeDate(rng, schedario, 4),
+  ];
+  return pesca(tutti, n, rng);
+}
+
+// ---------- correzione ----------
+function normalizzaRisposta(s) { return String(s ?? '').trim().replace(/\s+/g, ''); }
+function corretta(domanda, risposta) {
+  if (domanda.tipo === 'scelta') return risposta === domanda.giusta;
+  return normalizzaRisposta(risposta) === normalizzaRisposta(domanda.risposta);
+}
+
+// ---------- stelle ----------
+function stelle(punti, totale) {
+  if (!totale) return 0;
+  const p = punti / totale;
+  if (p >= 0.9) return 3;
+  if (p >= 0.7) return 2;
+  if (p >= 0.5) return 1;
+  return 0;
+}
+
+// ---------- date del calendario ----------
+function oggiStr(d = new Date()) {
+  const z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
+function aggiungiGiorni(giorno, n) {
+  const [y, m, d] = giorno.split('-').map(Number);
+  return oggiStr(new Date(y, m - 1, d + n));
+}
+
+// ---------- scatola di Leitner ----------
+// Scomparto 1 ogni giorno, 2 ogni 3 giorni, 3 una volta a settimana (dalla guida del corso).
+const INTERVALLI = { 1: 1, 2: 3, 3: 7 };
+
+function aggiungiCarta(scatola, id, oggi, subito = false) {
+  if (scatola[id]) return scatola;
+  return { ...scatola, [id]: { box: 1, due: subito ? oggi : aggiungiGiorni(oggi, 1) } };
+}
+function aggiornaCarta(scatola, id, ok, oggi) {
+  const c = scatola[id] || { box: 1, due: oggi };
+  const box = ok ? Math.min(3, c.box + 1) : 1;
+  return { ...scatola, [id]: { box, due: aggiungiGiorni(oggi, INTERVALLI[box]) } };
+}
+function carteDaRipassare(scatola, oggi) {
+  return Object.entries(scatola).filter(([, c]) => c.due <= oggi).map(([id]) => id);
+}
+function contaScomparti(scatola) {
+  const r = { 1: 0, 2: 0, 3: 0 };
+  for (const c of Object.values(scatola)) r[c.box]++;
+  return r;
+}
+
+// Domanda di ripasso per una carta: "num:23" oppure "data:1492".
+function domandaRipasso(id, schedario, rng) {
+  if (id.startsWith('data:')) {
+    const anno = id.slice(5);
+    const d = DATE.find(x => x.anno === anno);
+    return { tipo: 'scrivi', testo: `${d ? d.evento : ''}: in che anno?`, grande: '📜', risposta: anno, carta: id, aiuto: `${anno} = ${testoImmagini(immaginiData(schedario, anno))}` };
+  }
+  const numero = id.slice(4);
+  const c = cartaDi(schedario, numero);
+  if (rng() < 0.5) {
+    const simili = schedario.filter(x => x.numero !== c.numero && x.numero[0] === c.numero[0]);
+    const pool = simili.length >= 3 ? simili : schedario.filter(x => x.numero !== c.numero);
+    return scelta('Qual è l\'immagine di questo numero?', etichetta(c), pesca(pool, 3, rng).map(etichetta), rng, { grande: c.numero, carta: id, veloce: true });
+  }
+  return { tipo: 'scrivi', testo: 'Che numero è questa immagine?', grande: etichetta(c), risposta: c.numero, carta: id, veloce: true };
+}
+
+// ---------- profilo e serie di giorni ----------
+function nuovoProfilo(nome, avatar, id) {
+  return { id, nome: String(nome).trim(), avatar, gemme: 0, stelle: {}, record: {}, scatola: {}, schedario: {}, diario: [], serie: { ultimo: null, giorni: 0 } };
+}
+function segnaGiorno(serie, oggi) {
+  if (serie.ultimo === oggi) return serie;
+  const ieri = aggiungiGiorni(oggi, -1);
+  return { ultimo: oggi, giorni: serie.ultimo === ieri ? serie.giorni + 1 : 1 };
+}
+function isolaSbloccata(profilo, indice, sbloccaTutto) {
+  if (sbloccaTutto || indice === 0) return true;
+  return (profilo.stelle[`isola${indice}`] || 0) >= 1;
+}
+
+// Medaglie calcolate dal profilo.
+function medaglie(p) {
+  const totStelle = Object.values(p.stelle).reduce((a, b) => a + b, 0);
+  const sc = contaScomparti(p.scatola);
+  const lista = [
+    { id: 'prima', nome: 'Prima stella', emoji: '⭐', ok: totStelle >= 1 },
+    { id: 'esploratore', nome: 'Esploratore: 4 isole', emoji: '🧭', ok: Object.values(p.stelle).filter(s => s >= 1).length >= 4 },
+    { id: 'tutte', nome: 'Tutte le isole', emoji: '🗺️', ok: Object.values(p.stelle).filter(s => s >= 1).length >= 8 },
+    { id: 'tre', nome: 'Tre stelle in un\'isola', emoji: '🌟', ok: Object.values(p.stelle).some(s => s >= 3) },
+    { id: 'serie3', nome: '3 giorni di fila', emoji: '🔥', ok: p.serie.giorni >= 3 },
+    { id: 'serie7', nome: '7 giorni di fila', emoji: '🚒', ok: p.serie.giorni >= 7 },
+    { id: 'scatola20', nome: '20 carte nello scomparto 3', emoji: '🗃️', ok: sc[3] >= 20 },
+    { id: 'scatola111', nome: 'Schedario imparato', emoji: '🧠', ok: sc[3] >= 111 },
+    { id: 'gemme100', nome: '100 gemme', emoji: '💎', ok: p.gemme >= 100 },
+  ];
+  return lista;
+}
+
+const M = { creaRng, mescola, pesca, schedarioDi, cartaDi, etichetta, contaParole, PAM_MASSIME, calcolaPam, calcolaRendimento, preparaTesto, domandeImmagini, creaCatena, valutaCatena, domandeCodice, domandeSchedario, immaginiData, testoImmagini, domandeDate, creaCaccia, domandeFinale, normalizzaRisposta, corretta, stelle, oggiStr, aggiungiGiorni, INTERVALLI, aggiungiCarta, aggiornaCarta, carteDaRipassare, contaScomparti, domandaRipasso, nuovoProfilo, segnaGiorno, isolaSbloccata, medaglie };
+// L'Isola della Memoria: interfaccia del gioco.
+
+
+
+
+const CHIAVE = 'isola_memoria_v1';
+const AVATARI = ['🦊', '🐼', '🐯', '🦉', '🐬', '🐙', '🦄', '🐲', '🐸', '🦁', '🐧', '🐝'];
+
+const ISOLE = [
+  { icona: '📖', nome: 'Leggi, chiudi, ripeti', tappa: 'Tappe 1 e 7', spiega: 'Leggi il testo una volta sola, poi il testo sparisce e rispondi a memoria. Rileggere dà l\'impressione di sapere: la memoria si rinforza quando provi a tirare fuori le cose.' },
+  { icona: '🎨', nome: 'Immagini vive', tappa: 'Tappa 2', spiega: 'Il cervello butta via ciò che è normale e tiene ciò che lo colpisce. Le parole astratte diventano un simbolo, i nomi difficili una parola-ponte che suona simile.' },
+  { icona: '🔗', nome: 'Catene', tappa: 'Tappa 3', spiega: 'Una parola da sola si perde; due parole legate in una scena si tengono per mano. Il primo oggetto fa qualcosa al secondo, il secondo al terzo… e la catena diventa una storia.' },
+  { icona: '🔐', nome: 'Il codice segreto', tappa: 'Tappa 4', spiega: 'Ogni cifra è un suono consonantico. Con le vocali libere i suoni diventano parole, e i numeri, che non si vedono, diventano immagini.' },
+  { icona: '🗃️', nome: 'Lo schedario', tappa: 'Tappa 5', spiega: 'Ogni numero da 0 a 100 ha la sua immagine fissa. Rispondi in meno di 2 secondi per il lampo ⚡. I numeri che giochi entrano nella tua scatola di ripasso.' },
+  { icona: '📜', nome: 'Date di storia', tappa: 'Tappa 6', spiega: 'Una data si spezza in pezzi dello schedario: 1492 = toro + pugno. Le immagini si legano all\'evento con una scena buffa.' },
+  { icona: '🔍', nome: 'Caccia alla parola', tappa: 'Tappa 7', spiega: 'Trova la parola senza leggere tutto: lo sguardo scorre e si ferma solo sul bersaglio. Attento alle parole che le somigliano!' },
+  { icona: '🏰', nome: 'Il castello finale', tappa: 'Tappa 8', spiega: 'Domande da tutte le isole. Hai 3 vite: arriva in fondo per conquistare il castello.' },
+];
+
+// ---------- stato ----------
+let S = carica();
+let rng = M.creaRng();
+const app = document.getElementById('app');
+
+function carica() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHIAVE));
+    if (s && Array.isArray(s.giocatori)) return { suoni: true, sbloccaTutto: false, ...s };
+  } catch { /* stato rovinato: si riparte */ }
+  return { giocatori: [], attivo: null, sbloccaTutto: false, suoni: true };
+}
+function salva() { localStorage.setItem(CHIAVE, JSON.stringify(S)); }
+function io() { return S.giocatori.find(g => g.id === S.attivo); }
+function aggiorna(fn) { const p = io(); fn(p); salva(); }
+function oggi() { return M.oggiStr(); }
+
+// ---------- utilità ----------
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function stelleTxt(n, max = 3) { return '⭐'.repeat(n) + `<span class="stelle-vuote">${'⭐'.repeat(max - n)}</span>`; }
+function mostra(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+function $(sel) { return app.querySelector(sel); }
+function $$(sel) { return [...app.querySelectorAll(sel)]; }
+function on(sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); }
+
+let audio;
+function suono(ok) {
+  if (!S.suoni) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(); const g = audio.createGain();
+    o.connect(g); g.connect(audio.destination);
+    o.frequency.value = ok ? 880 : 220; o.type = ok ? 'sine' : 'square';
+    g.gain.setValueAtTime(0.08, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + (ok ? 0.25 : 0.35));
+    o.start(); o.stop(audio.currentTime + 0.4);
+  } catch { /* niente audio */ }
+}
+function festa(emoji = ['⭐', '🎉', '💎', '🌟']) {
+  const box = document.getElementById('festa');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('span');
+    s.textContent = emoji[i % emoji.length];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDelay = Math.random() * 0.8 + 's';
+    box.appendChild(s);
+    setTimeout(() => s.remove(), 3200);
+  }
+}
+function barra() {
+  const p = io();
+  const tot = Object.values(p.stelle).reduce((a, b) => a + b, 0);
+  return `<div class="barra"><span class="avatar">${p.avatar}</span><span>${esc(p.nome)}</span><span class="spazio"></span>
+    <span class="pill">⭐ ${tot}</span><span class="pill">💎 ${p.gemme}</span><span class="pill">🔥 ${p.serie.giorni} ${p.serie.giorni === 1 ? 'giorno' : 'giorni'}</span></div>`;
+}
+
+// ---------- schermata giocatori ----------
+function schermataGiocatori() {
+  const lista = S.giocatori.map(g => `<button class="giocatore" data-id="${g.id}"><span class="avatar">${g.avatar}</span><b>${esc(g.nome)}</b><div class="muto piccolo">⭐ ${Object.values(g.stelle).reduce((a, b) => a + b, 0)} · 💎 ${g.gemme} · 🔥 ${g.serie.giorni}</div></button>`).join('');
+  mostra(`
+    <h1 class="titolo-gioco">🏝️ L'Isola della Memoria</h1>
+    <p class="sotto">Otto isole, una per ogni tappa del corso. Chi gioca?</p>
+    <div class="giocatori">${lista}
+      <button class="giocatore" id="nuovo"><span class="avatar">➕</span><b>Nuovo giocatore</b></button>
+    </div>
+    <p style="text-align:center"><a class="link" href="https://github.com/0idee/speedreading">⬅ Torna a SpeedRead Trainer</a></p>`);
+  $$('.giocatore[data-id]').forEach(b => b.addEventListener('click', () => { S.attivo = b.dataset.id; salva(); entra(); }));
+  on('#nuovo', 'click', schermataNuovo);
+}
+
+function schermataNuovo() {
+  let scelto = AVATARI[Math.floor(Math.random() * AVATARI.length)];
+  mostra(`<h1 class="titolo-gioco">Nuovo giocatore</h1>
+    <div class="carta">
+      <label><b>Come ti chiami?</b><br><input type="text" id="nome" maxlength="20" autocomplete="off"></label>
+      <p><b>Scegli il tuo animale</b></p>
+      <div class="avatari">${AVATARI.map(a => `<button data-a="${a}" class="${a === scelto ? 'sel' : ''}">${a}</button>`).join('')}</div>
+      <p class="riga"><button class="btn verde grande" id="crea">Si parte! ⛵</button><button class="btn chiaro" id="annulla">Annulla</button></p>
+    </div>`);
+  $('#nome').focus();
+  $$('.avatari button').forEach(b => b.addEventListener('click', () => { scelto = b.dataset.a; $$('.avatari button').forEach(x => x.classList.toggle('sel', x === b)); }));
+  on('#annulla', 'click', schermataGiocatori);
+  on('#crea', 'click', () => {
+    const nome = $('#nome').value.trim();
+    if (!nome) { $('#nome').focus(); return; }
+    const id = 'g' + Date.now().toString(36);
+    S.giocatori.push(M.nuovoProfilo(nome, scelto, id));
+    S.attivo = id; salva(); entra();
+  });
+}
+
+function entra() {
+  if (!io()) return schermataGiocatori();
+  aggiorna(p => { p.serie = M.segnaGiorno(p.serie, oggi()); });
+  mappa();
+}
+
+// ---------- mappa ----------
+function mappa() {
+  const p = io();
+  const da = M.carteDaRipassare(p.scatola, oggi()).length;
+  const isole = ISOLE.map((is, i) => {
+    const aperta = M.isolaSbloccata(p, i, S.sbloccaTutto);
+    const st = p.stelle[`isola${i + 1}`] || 0;
+    return `<button class="isola ${aperta ? '' : 'chiusa'}" data-i="${i}" ${aperta ? '' : 'aria-disabled="true"'}>
+      <span class="num">${i + 1}</span><div class="icona">${aperta ? is.icona : '🔒'}</div>
+      <div class="nome">${is.nome}</div><div class="muto piccolo">${is.tappa}</div>
+      <div class="stelle">${stelleTxt(st)}</div></button>`;
+  }).join('');
+  mostra(`${barra()}
+    <h1 class="titolo-gioco">🏝️ L'Isola della Memoria</h1>
+    <div class="carta ripasso riga">
+      <div style="font-size:40px">🔁</div>
+      <div class="spazio"><b>Ripasso del giorno</b><br><span class="piccolo">${da ? `${da} ${da === 1 ? 'carta ti aspetta' : 'carte ti aspettano'} nella scatola.` : 'Oggi la scatola è a posto. Torna domani!'}</span></div>
+      <button class="btn ${da ? 'verde' : 'chiaro'} grande" id="ripasso">${da ? 'Ripassa' : 'Apri la scatola'}</button>
+    </div>
+    <div class="mappa">${isole}</div>
+    <p class="riga" style="justify-content:center;margin-top:18px">
+      <button class="btn chiaro" id="mio-sched">🗃️ Il mio schedario</button>
+      <button class="btn chiaro" id="diario">📒 Diario e medaglie</button>
+      <button class="btn chiaro" id="cambia">👥 Cambia giocatore</button>
+      <button class="btn chiaro" id="genitori">⚙️ Per i genitori</button>
+    </p>`);
+  $$('.isola').forEach(b => b.addEventListener('click', () => {
+    const i = Number(b.dataset.i);
+    if (!M.isolaSbloccata(io(), i, S.sbloccaTutto)) { b.classList.add('lampo'); setTimeout(() => b.classList.remove('lampo'), 400); return; }
+    introIsola(i);
+  }));
+  on('#ripasso', 'click', schermataRipasso);
+  on('#mio-sched', 'click', mioSchedario);
+  on('#diario', 'click', diario);
+  on('#cambia', 'click', () => { S.attivo = null; salva(); schermataGiocatori(); });
+  on('#genitori', 'click', genitori);
+}
+
+// ---------- introduzione isola ----------
+function introIsola(i) {
+  const is = ISOLE[i];
+  let extra = '';
+  if (i === 0) {
+    extra = `<p><b>Scegli il testo</b></p><div class="riga">${TESTI.map(t => `<button class="btn chiaro scegli-testo" data-id="${t.id}">${esc(t.titolo)}</button>`).join('')}</div>`;
+  } else if (i === 4) {
+    extra = `<p><b>Quali numeri vuoi allenare?</b></p><div class="riga">${BLOCCHI.map(b => `<button class="btn chiaro scegli-blocco" data-id="${b.id}">${b.nome}</button>`).join('')}<button class="btn chiaro scegli-blocco" data-id="tutti">Tutti</button></div>`;
+  } else if (i === 3) {
+    extra = `<table class="piccolo"><tr><th>Cifra</th><th>Suono</th><th>Trucco</th></tr>${CODICE.map(c => `<tr><td><b>${c.cifra}</b></td><td>${esc(c.suoni)}</td><td>${esc(c.trucco)}</td></tr>`).join('')}</table>
+      <p class="piccolo muto">Conta il suono, non la lettera. Vocali e h non contano; le doppie valgono una volta (tetto = 11).</p>`;
+  }
+  const bottone = (i === 0 || i === 4) ? '' : `<button class="btn verde grande" id="via">Gioca! ▶</button>`;
+  mostra(`${barra()}
+    <div class="carta">
+      <div class="riga"><div style="font-size:56px">${is.icona}</div><div><h2>Isola ${i + 1}: ${is.nome}</h2><div class="muto">${is.tappa} del corso · record: ${stelleTxt(io().stelle[`isola${i + 1}`] || 0)}</div></div></div>
+      <div class="suggerimento">${esc(is.spiega)}</div>
+      ${extra}
+      <p class="riga">${bottone}<button class="btn chiaro" id="mappa">⬅ Mappa</button></p>
+    </div>`);
+  on('#mappa', 'click', mappa);
+  on('#via', 'click', () => avviaIsola(i));
+  $$('.scegli-testo').forEach(b => b.addEventListener('click', () => giocaLettura(b.dataset.id)));
+  $$('.scegli-blocco').forEach(b => b.addEventListener('click', () => {
+    const numeri = b.dataset.id === 'tutti' ? SCHEDARIO.map(c => c.numero) : BLOCCHI.find(x => x.id === b.dataset.id).numeri;
+    giocaQuiz(5, M.domandeSchedario(rng, M.schedarioDi(io()), numeri, 12), { nomeRecord: 'Schedario' });
+  }));
+}
+
+function avviaIsola(i) {
+  const sched = M.schedarioDi(io());
+  switch (i) {
+    case 1: return giocaQuiz(2, M.domandeImmagini(rng, 10));
+    case 2: return giocaCatena();
+    case 3: return giocaQuiz(4, M.domandeCodice(rng, 10));
+    case 5: return giocaQuiz(6, M.domandeDate(rng, sched, 10));
+    case 6: return giocaCaccia();
+    case 7: return giocaQuiz(8, M.domandeFinale(rng, sched, 12), { vite: 3 });
+    default: return mappa();
+  }
+}
+
+// ---------- motore del quiz ----------
+// isola: numero 1-8 (0 = ripasso). opzioni: { vite, ripasso }
+function giocaQuiz(isola, domande, opzioni = {}) {
+  let idx = 0, punti = 0, vite = opzioni.vite || 0, lampi = 0;
+  const sbagliate = [];
+  const risultati = [];
+  const titolo = isola ? `${ISOLE[isola - 1].icona} ${ISOLE[isola - 1].nome}` : '🔁 Ripasso del giorno';
+
+  function domanda() {
+    const d = domande[idx];
+    const t0 = performance.now();
+    const corpo = d.tipo === 'scelta'
+      ? `<div class="opzioni">${d.opzioni.map((o, k) => `<button class="opzione" data-k="${k}">${esc(o)}</button>`).join('')}</div>`
+      : `<form id="f" class="riga" style="justify-content:center;margin-top:14px"><input type="text" id="r" inputmode="${/^\d+$/.test(d.risposta) ? 'numeric' : 'text'}" autocomplete="off" style="width:180px;text-align:center"><button class="btn verde">OK</button></form>`;
+    mostra(`${barra()}
+      <div class="riga" style="color:#fff;margin-top:10px"><b>${titolo}</b><span class="spazio"></span>
+        ${vite ? `<span class="vite">${'❤️'.repeat(vite)}</span>` : ''}<span>${idx + 1} / ${domande.length}</span></div>
+      <div class="progresso"><div style="width:${idx / domande.length * 100}%"></div></div>
+      <div class="carta domanda">
+        <div class="testo">${esc(d.testo)}</div>
+        ${d.grande ? `<div class="grande">${esc(d.grande)}</div>` : ''}
+        ${corpo}
+        <div id="esito"></div>
+      </div>
+      <p style="text-align:center"><button class="link" id="esci">Esci</button></p>`);
+    on('#esci', 'click', mappa);
+    if (d.tipo === 'scelta') {
+      $$('.opzione').forEach(b => b.addEventListener('click', () => rispondi(Number(b.dataset.k))));
+    } else {
+      $('#r').focus();
+      on('#f', 'submit', e => { e.preventDefault(); const v = $('#r').value; if (v.trim()) rispondi(v); });
+    }
+
+    function rispondi(val) {
+      const sec = (performance.now() - t0) / 1000;
+      const ok = M.corretta(d, val);
+      const lampo = ok && d.veloce && sec <= 2;
+      if (ok) { punti++; if (lampo) lampi++; } else { sbagliate.push(d); if (vite) vite--; }
+      risultati.push({ d, ok, sec });
+      suono(ok);
+      if (d.tipo === 'scelta') {
+        $$('.opzione').forEach((b, k) => { b.disabled = true; if (k === d.giusta) b.classList.add('giusta'); else if (k === val) b.classList.add('sbagliata'); });
+      } else {
+        $('#r').disabled = true; $('#f button').disabled = true;
+      }
+      const giusta = d.tipo === 'scelta' ? d.opzioni[d.giusta] : d.risposta;
+      const msg = ok
+        ? `✅ Giusto!${lampo ? ' ⚡ Al volo!' : ''}`
+        : `❌ Era: <b>${esc(giusta)}</b>`;
+      $('#esito').innerHTML = `<div class="esito ${ok ? 'ok' : 'no'}">${msg}${d.aiuto ? `<div class="piccolo" style="font-weight:400;margin-top:4px">💡 ${esc(d.aiuto)}</div>` : ''}</div>
+        <p style="text-align:center"><button class="btn grande" id="avanti">Avanti ➜</button></p>`;
+      $('#avanti').focus();
+      on('#avanti', 'click', () => {
+        idx++;
+        if ((opzioni.vite && vite <= 0) || idx >= domande.length) return fine();
+        domanda();
+      });
+    }
+  }
+
+  function fine() {
+    const totale = domande.length;
+    const persa = opzioni.vite && vite <= 0 && idx < totale;
+    const st = persa ? 0 : M.stelle(punti, totale);
+    // ripasso distanziato
+    aggiorna(p => {
+      for (const r of risultati) {
+        const id = r.d.carta ? (r.d.carta.startsWith('data:') ? r.d.carta : `num:${r.d.carta.replace(/^num:/, '')}`) : null;
+        if (!id) continue;
+        if (opzioni.ripasso) {
+          if (!opzioni.giaAggiornate?.has(id)) p.scatola = M.aggiornaCarta(p.scatola, id, r.ok && r.sec <= 6, oggi());
+        } else {
+          p.scatola = M.aggiungiCarta(p.scatola, id, oggi());
+          if (!r.ok) p.scatola = M.aggiornaCarta(p.scatola, id, false, oggi());
+        }
+      }
+    });
+    if (opzioni.ripasso && sbagliate.length && !opzioni.secondoGiro) {
+      // le carte sbagliate tornano subito una volta, senza cambiare scomparto
+      const gia = new Set(risultati.map(r => r.d.carta));
+      return risultatoRipasso(punti, totale, () => giocaQuiz(0, M.mescola(sbagliate, rng), { ripasso: true, secondoGiro: true, giaAggiornate: gia }));
+    }
+    chiudiPartita(isola, { punti, totale, stelle: st, lampi, persa, nomeRecord: opzioni.nomeRecord });
+  }
+  domanda();
+}
+
+function risultatoRipasso(punti, totale, riprova) {
+  aggiorna(p => { p.gemme += punti; p.diario.unshift({ giorno: oggi(), cosa: 'Ripasso del giorno', punti: `${punti}/${totale}` }); p.diario = p.diario.slice(0, 60); });
+  mostra(`${barra()}<div class="carta risultato">
+    <h2 style="text-align:center">🔁 Ripasso fatto!</h2>
+    <div class="punti">${punti} su ${totale} · +${punti} 💎</div>
+    <p style="text-align:center">Le carte sbagliate tornano nello scomparto 1. Riproviamole subito una volta?</p>
+    <p class="riga" style="justify-content:center"><button class="btn verde grande" id="riprova">Riprova le sbagliate</button><button class="btn chiaro" id="mappa">Mappa</button></p></div>`);
+  on('#riprova', 'click', riprova);
+  on('#mappa', 'click', mappa);
+}
+
+function chiudiPartita(isola, r) {
+  const chiave = `isola${isola}`;
+  let nuove = 0, gemme = r.punti + r.lampi;
+  aggiorna(p => {
+    if (isola) {
+      const prima = p.stelle[chiave] || 0;
+      if (r.stelle > prima) { nuove = r.stelle - prima; p.stelle[chiave] = r.stelle; }
+      gemme += nuove * 5;
+      p.diario.unshift({ giorno: oggi(), cosa: ISOLE[isola - 1].nome, punti: `${r.punti}/${r.totale}`, stelle: r.stelle, extra: r.extra || '' });
+      p.diario = p.diario.slice(0, 60);
+      if (r.record && r.record[1] > 0) {
+        const [k, v] = r.record;
+        if (!(p.record[k] >= v)) { p.record[k] = v; r.nuovoRecord = true; }
+      }
+    } else {
+      p.diario.unshift({ giorno: oggi(), cosa: 'Ripasso del giorno', punti: `${r.punti}/${r.totale}` });
+    }
+    p.gemme += gemme;
+  });
+  if (r.stelle === 3 || nuove) festa();
+  const sblocca = isola && isola < 8 && nuove && (io().stelle[chiave] || 0) >= 1 && !S.sbloccaTutto && nuove === (io().stelle[chiave]);
+  mostra(`${barra()}<div class="carta risultato">
+    <h2 style="text-align:center">${r.persa ? '💔 Vite finite!' : isola ? `${ISOLE[isola - 1].icona} ${ISOLE[isola - 1].nome}` : '🔁 Ripasso fatto!'}</h2>
+    ${isola ? `<div class="stelle">${stelleTxt(r.stelle)}</div>` : ''}
+    <div class="punti">${r.punti} su ${r.totale}${r.lampi ? ` · ⚡ ${r.lampi} al volo` : ''} · +${gemme} 💎</div>
+    ${r.extra ? `<p style="text-align:center">${r.extra}</p>` : ''}
+    ${r.nuovoRecord ? '<p style="text-align:center;font-weight:800">🏅 Nuovo record personale!</p>' : ''}
+    ${sblocca ? `<p style="text-align:center;font-weight:800">🔓 Hai sbloccato l'isola ${isola + 1}: ${ISOLE[isola].nome}!</p>` : ''}
+    ${!r.stelle && isola ? '<p style="text-align:center">Serve almeno metà delle risposte giuste per la prima stella. Riprova!</p>' : ''}
+    <p class="riga" style="justify-content:center">${isola ? `<button class="btn verde grande" id="ancora">Ancora</button>` : ''}<button class="btn chiaro grande" id="mappa">🗺️ Mappa</button></p></div>`);
+  on('#mappa', 'click', mappa);
+  on('#ancora', 'click', () => introIsola(isola - 1));
+}
+
+// ---------- isola 1: lettura ----------
+function giocaLettura(id) {
+  const t = M.preparaTesto(id, rng);
+  mostra(`${barra()}<div class="carta">
+    <h2>📖 ${esc(t.titolo)}</h2>
+    <div class="suggerimento">Leggi con attenzione, <b>una volta sola</b>: quando premi «Ho finito» il testo sparisce e arrivano ${t.domande.length} domande. Conta capire, non correre!</div>
+    <p style="text-align:center"><button class="btn verde grande" id="via">Via! ⏱️</button></p></div>`);
+  on('#via', 'click', () => {
+    const t0 = performance.now();
+    mostra(`${barra()}<div class="carta"><div class="riga"><h2>📖 ${esc(t.titolo)}</h2><span class="spazio"></span><span class="timer" id="tm">0 s</span></div>
+      <div class="testo-lettura">${esc(t.testo)}</div>
+      <p style="text-align:center"><button class="btn grande" id="fatto">Ho finito ✋</button></p></div>`);
+    const iv = setInterval(() => { const el = $('#tm'); if (el) el.textContent = Math.round((performance.now() - t0) / 1000) + ' s'; else clearInterval(iv); }, 500);
+    on('#fatto', 'click', () => {
+      clearInterval(iv);
+      const sec = (performance.now() - t0) / 1000;
+      domandeLettura(t, sec);
+    });
+  });
+}
+
+function domandeLettura(t, sec) {
+  let idx = 0, punti = 0;
+  function domanda() {
+    const d = t.domande[idx];
+    mostra(`${barra()}<div class="carta domanda">
+      <div class="muto">Domanda ${idx + 1} di ${t.domande.length} · a libro chiuso!</div>
+      <div class="testo">${esc(d.testo)}</div>
+      <div class="opzioni">${d.opzioni.map((o, k) => `<button class="opzione" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+      <div id="esito"></div></div>`);
+    $$('.opzione').forEach(b => b.addEventListener('click', () => {
+      const k = Number(b.dataset.k); const ok = k === d.giusta;
+      if (ok) punti++;
+      suono(ok);
+      $$('.opzione').forEach((x, j) => { x.disabled = true; if (j === d.giusta) x.classList.add('giusta'); else if (j === k) x.classList.add('sbagliata'); });
+      $('#esito').innerHTML = `<p style="text-align:center"><button class="btn grande" id="avanti">Avanti ➜</button></p>`;
+      on('#avanti', 'click', () => { idx++; if (idx < t.domande.length) domanda(); else fine(); });
+    }));
+  }
+  function fine() {
+    const pam = M.calcolaPam(t.parole, sec);
+    const cc = Math.round(punti / t.domande.length * 100);
+    const rend = M.calcolaRendimento(pam, cc);
+    const troppoVeloce = pam > M.PAM_MASSIME;
+    const extra = troppoVeloce
+      ? `${t.parole} parole in ${Math.round(sec)} secondi: troppo in fretta per averle lette davvero! Questa volta il rendimento non vale per il record.`
+      : `${t.parole} parole in ${Math.round(sec)} secondi = <b>${pam} parole al minuto</b> · comprensione <b>${cc}</b> · rendimento <b>${rend}</b><br><span class="piccolo muto">Il rendimento premia chi capisce: leggere in fretta senza capire non conviene.</span>`;
+    chiudiPartita(1, { punti, totale: t.domande.length, stelle: M.stelle(punti, t.domande.length), lampi: 0, extra, record: troppoVeloce ? null : ['rendimento', rend] });
+  }
+  domanda();
+}
+
+// ---------- isola 3: catene ----------
+function giocaCatena() {
+  const giri = [5, 7, 10];
+  let g = 0, punti = 0, totale = 0, migliore = 0;
+  function giro() {
+    const catena = M.creaCatena(rng, giri[g]);
+    let k = 0;
+    function mostraOggetto() {
+      const o = catena[k], prima = catena[k - 1];
+      mostra(`${barra()}<div class="carta">
+        <div class="riga"><b>🔗 Catena ${g + 1} di ${giri.length}</b><span class="spazio"></span><span>${k + 1} / ${catena.length}</span></div>
+        <div class="oggetto-grande">${o.emoji}</div><h2 style="text-align:center">${esc(o.parola)}</h2>
+        <div class="suggerimento">${prima ? `Inventa una scena buffa: <b>${esc(prima.emoji)} ${esc(prima.parola)}</b> fa qualcosa a <b>${esc(o.emoji)} ${esc(o.parola)}</b>. Grande, esagerata, in movimento!` : 'Questo è il primo anello. Immaginalo enorme, con colori e suoni.'}</div>
+        <p style="text-align:center"><button class="btn grande" id="avanti">${k + 1 < catena.length ? 'Ho la scena ➜' : 'Ho finito la catena ✋'}</button></p></div>`);
+      $('#avanti').focus();
+      on('#avanti', 'click', () => { k++; if (k < catena.length) mostraOggetto(); else ricorda(catena); });
+    }
+    mostraOggetto();
+  }
+  function ricorda(catena) {
+    const risposta = [];
+    const scelte = M.mescola([...catena, ...M.pesca(M.creaCatena(rng, 12).filter(x => !catena.some(c => c.parola === x.parola)), Math.min(3, giri[g] - 3), rng)], rng);
+    function disegna() {
+      mostra(`${barra()}<div class="carta">
+        <b>🔗 Rimetti la catena in ordine</b><p class="muto piccolo">Tocca gli oggetti dal primo all'ultimo. Attenzione: qualcuno non c'era!</p>
+        <div class="catena-slot">${risposta.map((o, i) => `<span>${i + 1}. ${o.emoji} ${esc(o.parola)}</span>`).join('') || '<span class="muto" style="border:0">…</span>'}</div>
+        <div class="scelte-catena">${scelte.map((o, i) => `<button data-i="${i}" ${risposta.includes(o) ? 'disabled' : ''}>${o.emoji} ${esc(o.parola)}</button>`).join('')}</div>
+        <p class="riga"><button class="btn chiaro" id="annulla" ${risposta.length ? '' : 'disabled'}>↩ Annulla l'ultimo</button><span class="spazio"></span><button class="btn verde" id="controlla" ${risposta.length === catena.length ? '' : 'disabled'}>Controlla</button></p></div>`);
+      $$('.scelte-catena button').forEach(b => b.addEventListener('click', () => { if (risposta.length < catena.length) { risposta.push(scelte[Number(b.dataset.i)]); disegna(); } }));
+      on('#annulla', 'click', () => { risposta.pop(); disegna(); });
+      on('#controlla', 'click', () => esito(catena, risposta));
+    }
+    disegna();
+  }
+  function esito(catena, risposta) {
+    const giusti = M.valutaCatena(catena, risposta);
+    punti += giusti; totale += catena.length;
+    if (giusti === catena.length) migliore = Math.max(migliore, catena.length);
+    suono(giusti === catena.length);
+    mostra(`${barra()}<div class="carta">
+      <h2>${giusti === catena.length ? '🎉 Catena perfetta!' : `${giusti} su ${catena.length} al posto giusto`}</h2>
+      <table>${catena.map((o, i) => `<tr><td>${i + 1}</td><td>${o.emoji} ${esc(o.parola)}</td><td>${risposta[i]?.parola === o.parola ? '✅' : `❌ ${esc(risposta[i]?.parola || '')}`}</td></tr>`).join('')}</table>
+      <p style="text-align:center"><button class="btn grande" id="avanti">${g + 1 < giri.length ? 'Catena successiva ➜' : 'Risultato'}</button></p></div>`);
+    on('#avanti', 'click', () => { g++; if (g < giri.length) giro(); else chiudiPartita(3, { punti, totale, stelle: M.stelle(punti, totale), lampi: 0, record: ['catena', migliore], extra: migliore ? `Catena perfetta più lunga: <b>${migliore}</b> oggetti` : '' }); });
+  }
+  giro();
+}
+
+// ---------- isola 7: caccia alla parola ----------
+function giocaCaccia() {
+  const giri = 3;
+  let g = 0, punti = 0, totale = 0, tempoTot = 0;
+  function giro() {
+    const c = M.creaCaccia(rng);
+    const sel = new Set();
+    const t0 = performance.now();
+    mostra(`${barra()}<div class="carta">
+      <div class="riga"><b>🔍 Caccia ${g + 1} di ${giri}</b><span class="spazio"></span><span class="timer" id="tm">0 s</span></div>
+      <p style="font-size:22px;text-align:center">Trova tutte le volte che compare <b style="font-size:30px;color:var(--viola)">${esc(c.bersaglio)}</b></p>
+      <div class="griglia-caccia">${c.parole.map((p, i) => `<button data-i="${i}">${esc(p)}</button>`).join('')}</div>
+      <p style="text-align:center"><button class="btn verde grande" id="fatto">Fatto!</button></p></div>`);
+    const iv = setInterval(() => { const el = $('#tm'); if (el) el.textContent = Math.round((performance.now() - t0) / 1000) + ' s'; else clearInterval(iv); }, 500);
+    $$('.griglia-caccia button').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.i); if (sel.has(i)) sel.delete(i); else sel.add(i); b.classList.toggle('sel'); }));
+    on('#fatto', 'click', () => {
+      clearInterval(iv);
+      const sec = (performance.now() - t0) / 1000;
+      let presi = 0, errori = 0;
+      $$('.griglia-caccia button').forEach(b => {
+        const i = Number(b.dataset.i); const giusta = c.parole[i] === c.bersaglio;
+        b.disabled = true; b.classList.remove('sel');
+        if (giusta && sel.has(i)) { presi++; b.classList.add('giusta'); }
+        else if (giusta) b.classList.add('giusta'), b.style.opacity = '.6';
+        else if (sel.has(i)) { errori++; b.classList.add('sbagliata'); }
+      });
+      const p = Math.max(0, presi - errori);
+      punti += p; totale += c.quante; tempoTot += sec;
+      suono(p === c.quante);
+      $('#fatto').outerHTML = `<div class="esito ${p === c.quante ? 'ok' : 'no'}">Trovate ${presi} su ${c.quante}${errori ? `, ${errori} sbagliate (valgono -1)` : ''} in ${Math.round(sec)} secondi.</div>
+        <p style="text-align:center"><button class="btn grande" id="avanti">${g + 1 < giri ? 'Caccia successiva ➜' : 'Risultato'}</button></p>`;
+      on('#avanti', 'click', () => {
+        g++;
+        if (g < giri) return giro();
+        const tempo = Math.round(tempoTot);
+        chiudiPartita(7, { punti, totale, stelle: M.stelle(punti, totale), lampi: 0, extra: `Tempo totale: ${tempo} secondi` });
+      });
+    });
+  }
+  giro();
+}
+
+// ---------- ripasso del giorno ----------
+function schermataRipasso() {
+  const p = io();
+  const ids = M.carteDaRipassare(p.scatola, oggi());
+  const sc = M.contaScomparti(p.scatola);
+  if (ids.length) {
+    const sched = M.schedarioDi(p);
+    const domande = M.mescola(ids, rng).slice(0, 30).map(id => M.domandaRipasso(id, sched, rng));
+    return giocaQuiz(0, domande, { ripasso: true });
+  }
+  mostra(`${barra()}<div class="carta">
+    <h2>🗃️ La tua scatola</h2>
+    <p><span class="box">1️⃣ ogni giorno: ${sc[1]}</span><span class="box">2️⃣ ogni 3 giorni: ${sc[2]}</span><span class="box">3️⃣ ogni settimana: ${sc[3]}</span></p>
+    <div class="suggerimento">Carta indovinata al volo → sale di uno scomparto. Sbagliata o lenta → torna nell'1. Quando tutte le carte stanno nel 3, lo schedario è imparato!</div>
+    <p>Oggi non ci sono carte da ripassare. Vuoi mettere nella scatola un blocco di numeri nuovo, da ripassare subito?</p>
+    <div class="riga">${BLOCCHI.map(b => `<button class="btn chiaro blocco" data-id="${b.id}">${b.nome}</button>`).join('')}</div>
+    <p><button class="btn chiaro" id="mappa">⬅ Mappa</button></p></div>`);
+  $$('.blocco').forEach(b => b.addEventListener('click', () => {
+    const blocco = BLOCCHI.find(x => x.id === b.dataset.id);
+    aggiorna(p2 => { for (const n of blocco.numeri) p2.scatola = M.aggiungiCarta(p2.scatola, `num:${n}`, oggi(), true); });
+    schermataRipasso();
+  }));
+  on('#mappa', 'click', mappa);
+}
+
+// ---------- il mio schedario ----------
+function mioSchedario() {
+  const sched = M.schedarioDi(io());
+  mostra(`${barra()}<div class="carta">
+    <div class="riga"><h2>🗃️ Il mio schedario</h2><span class="spazio"></span><button class="btn chiaro" id="mappa">⬅ Mappa</button></div>
+    <p class="muto">Una parola non ti dice niente? Toccala e scegline una tua: le immagini personali si ricordano meglio. L'unica regola è rispettare il codice.</p>
+    <div class="schedario-griglia">${sched.map(c => `<button class="carta-sched ${c.personale ? 'pers' : ''}" data-n="${c.numero}"><div class="n">${c.numero}</div><div class="e">${c.emoji || '❔'}</div><div>${esc(c.parola)}</div></button>`).join('')}</div></div>`);
+  on('#mappa', 'click', mappa);
+  $$('.carta-sched').forEach(b => b.addEventListener('click', () => modificaCarta(b.dataset.n)));
+}
+
+function modificaCarta(numero) {
+  const orig = SCHEDARIO.find(c => c.numero === numero);
+  const att = M.cartaDi(M.schedarioDi(io()), numero);
+  mostra(`${barra()}<div class="carta">
+    <h2>Numero ${numero}</h2>
+    <p>Parola originale: <b>${orig.emoji} ${esc(orig.parola)}</b></p>
+    <div class="riga"><label>La tua parola<br><input type="text" id="parola" value="${esc(att.parola)}" maxlength="24"></label>
+    <label>Emoji o simbolo (facoltativo)<br><input type="text" id="emoji" value="${esc(att.emoji || '')}" maxlength="8" style="width:120px"></label></div>
+    <div id="verifica" class="esito"></div>
+    <p class="riga"><button class="btn verde" id="salva">Salva</button><button class="btn chiaro" id="orig">Rimetti l'originale</button><button class="btn chiaro" id="indietro">Indietro</button></p></div>`);
+  const verifica = () => {
+    const w = $('#parola').value;
+    const n = parolaInNumero(w);
+    const ok = normalizza(w).length > 0 && n === numero;
+    $('#verifica').className = 'esito ' + (ok ? 'ok' : 'no');
+    $('#verifica').innerHTML = ok ? `✅ «${esc(w)}» = ${numero}: rispetta il codice!` : `❌ «${esc(w)}» nasconde il numero ${n || '(nessuno)'}, non ${numero}.`;
+    $('#salva').disabled = !ok;
+  };
+  $('#parola').addEventListener('input', verifica); verifica();
+  on('#salva', 'click', () => { aggiorna(p => { p.schedario[numero] = { parola: $('#parola').value.trim(), emoji: $('#emoji').value.trim() }; }); mioSchedario(); });
+  on('#orig', 'click', () => { aggiorna(p => { delete p.schedario[numero]; }); mioSchedario(); });
+  on('#indietro', 'click', mioSchedario);
+}
+
+// ---------- diario ----------
+function diario() {
+  const p = io();
+  const sc = M.contaScomparti(p.scatola);
+  const righe = ISOLE.map((is, i) => `<tr><td>${is.icona} ${is.nome}</td><td>${stelleTxt(p.stelle[`isola${i + 1}`] || 0)}</td></tr>`).join('');
+  const med = M.medaglie(p).map(m => `<div class="medaglia ${m.ok ? '' : 'no'}"><div class="e">${m.emoji}</div><div class="piccolo">${esc(m.nome)}</div></div>`).join('');
+  const storia = p.diario.slice(0, 20).map(d => `<tr><td>${d.giorno.split('-').reverse().join('/')}</td><td>${esc(d.cosa)}</td><td>${esc(d.punti)}</td><td>${d.stelle !== undefined ? '⭐'.repeat(d.stelle) : ''}</td></tr>`).join('');
+  mostra(`${barra()}<div class="carta">
+    <div class="riga"><h2>📒 Il diario di ${esc(p.nome)}</h2><span class="spazio"></span><button class="btn chiaro" id="mappa">⬅ Mappa</button></div>
+    <p class="muto">Ognuno gioca contro il proprio record, mai contro gli altri.</p>
+    <h3>Medaglie</h3><div class="medaglie">${med}</div>
+    <h3>Record</h3>
+    <p>📖 Rendimento di lettura: <b>${p.record.rendimento ?? '–'}</b> · 🔗 Catena perfetta più lunga: <b>${p.record.catena || '–'}</b> · 🔥 Giorni di fila: <b>${p.serie.giorni}</b></p>
+    <h3>Scatola del ripasso</h3>
+    <p><span class="box">1️⃣ ${sc[1]}</span><span class="box">2️⃣ ${sc[2]}</span><span class="box">3️⃣ ${sc[3]}</span></p>
+    <h3>Isole</h3><table>${righe}</table>
+    <h3>Ultime partite</h3><table>${storia || '<tr><td class="muto">Ancora nessuna partita.</td></tr>'}</table></div>`);
+  on('#mappa', 'click', mappa);
+}
+
+// ---------- genitori ----------
+function genitori() {
+  const p = io();
+  mostra(`${barra()}<div class="carta">
+    <h2>⚙️ Per i genitori</h2>
+    <p><label><input type="checkbox" id="sblocca" ${S.sbloccaTutto ? 'checked' : ''}> Sblocca tutte le isole (per seguire il calendario del corso invece dell'ordine del gioco)</label></p>
+    <p><label><input type="checkbox" id="suoni" ${S.suoni ? 'checked' : ''}> Suoni</label></p>
+    <p class="muto piccolo">I dati restano solo in questo browser. Ogni isola corrisponde a una tappa del corso: 1 lettura e «leggi, chiudi, ripeti», 2 immagini vive, 3 catene, 4 codice, 5 schedario, 6 date, 7 scrematura, 8 ripasso di tutto.</p>
+    <p class="riga"><button class="btn rosso" id="cancella">Cancella il giocatore ${esc(p.nome)}</button><button class="btn chiaro" id="mappa">⬅ Mappa</button></p>
+    <div id="conferma"></div></div>`);
+  on('#sblocca', 'change', e => { S.sbloccaTutto = e.target.checked; salva(); });
+  on('#suoni', 'change', e => { S.suoni = e.target.checked; salva(); });
+  on('#mappa', 'click', mappa);
+  on('#cancella', 'click', () => {
+    $('#conferma').innerHTML = `<div class="esito no">Sicuro? Stelle, gemme e scatola di ${esc(p.nome)} andranno perse. <button class="btn rosso" id="si">Sì, cancella</button></div>`;
+    on('#si', 'click', () => { S.giocatori = S.giocatori.filter(g => g.id !== p.id); S.attivo = null; salva(); schermataGiocatori(); });
+  });
+}
+
+// ---------- avvio ----------
+if (io()) entra(); else schermataGiocatori();
+
+})();
+</script>
+</body>
+</html>
